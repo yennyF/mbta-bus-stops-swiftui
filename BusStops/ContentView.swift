@@ -7,17 +7,57 @@
 
 import SwiftUI
 
+// Help for printing the internal name of the font
+struct PrintFonts: View {
+    var body: some View {
+        List(UIFont.familyNames.filter { $0.contains("Bodoni") }, id: \.self) { family in
+            Text("\(family): \(UIFont.fontNames(forFamilyName: family).joined(separator: ", "))")
+        }
+    }
+}
+
+struct SplashLayer: View {
+    let foreground: Color
+    let background: Color
+
+    var body: some View {
+        VStack(spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                Text("bus")
+                    .font(.custom("BodoniModa-Italic", size: 48))
+                Text("STOPS")
+                    .font(.custom("BodoniModa-Regular", size: 45))
+            }
+            Text("Listing Bus Stops Near You")
+                .font(.system(size: 17))
+        }
+        .foregroundStyle(foreground)
+        .padding(.horizontal, 24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(background)
+    }
+}
+
 struct ContentView: View {
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
-                .font(Font.custom("BodoniModa-Regular", size: 38))
+        ZStack {
+            SplashLayer(foreground: .black, background: .white) // bottom
+            SplashLayer(foreground: .white, background: .black) // top
+                .mask { // cut in half
+                    HStack(spacing: 0) {
+                        Rectangle()
+                        Color.clear
+                    }
+                    .ignoresSafeArea()
+                }
         }
-        .padding()
+        .safeAreaInset(edge: .bottom) {
+            Button("ENTER") {}
+                .buttonStyle(BlockButtonStyle())
+                .padding(.horizontal, 42)
+        }
     }
+    
 }
 
 #Preview {
