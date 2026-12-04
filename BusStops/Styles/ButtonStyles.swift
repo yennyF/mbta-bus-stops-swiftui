@@ -8,14 +8,15 @@
 import SwiftUI
 
 struct BlockButtonStyle: ButtonStyle {
-    var color: Color = .gray.opacity(0.5)
+    var bgColor: Color = .gray
+    var bgOpacity: Double = 1
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 18))
             .padding()
             .frame(maxWidth: .infinity)
-            .background(color)
+            .background(bgColor.opacity(bgOpacity))
             .foregroundStyle(.white)
             .clipShape(Capsule())
     }
