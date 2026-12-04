@@ -43,23 +43,23 @@ struct SplashLayer: View {
 
 struct EnterButton: View {
     @State private var opacity: Double = 0.0
-    @State private var bgOpacity: Double = 0.0
 
     var body: some View {
-        Button("ENTER") {}
-            .buttonStyle(BlockButtonStyle(bgOpacity: bgOpacity))
-            .padding(.horizontal, 42)
-            .opacity(opacity)
-            .onAppear {
-                withAnimation(.easeOut(duration: animationDuration).delay(animationDelay)) {
-                    opacity = 1
-                }
-                withAnimation(
-                    .bouncy(duration: animationDuration).delay(animationDelay)
-                ) {
-                    bgOpacity = 0.5
-                }
+        ZStack {
+            Button("ENTER") {}
+                .buttonStyle(.glass)
+                .buttonSizing(.flexible)
+                .controlSize(.large)
+                .opacity(opacity)
+        }
+        .padding(.horizontal, 42)
+        .onAppear {
+            withAnimation(
+                .bouncy(duration: animationDuration).delay(animationDelay)
+            ) {
+                opacity = 1
             }
+        }
     }
 }
 
