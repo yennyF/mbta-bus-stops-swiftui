@@ -39,17 +39,22 @@ struct SplashLayer: View {
 }
 
 struct ContentView: View {
+    @State private var scaleX: CGFloat = 1
+
     var body: some View {
         ZStack {
             SplashLayer(foreground: .black, background: .white) // bottom
             SplashLayer(foreground: .white, background: .black) // top
-                .mask { // cut in half
-                    HStack(spacing: 0) {
-                        Rectangle()
-                        Color.clear
-                    }
-                    .ignoresSafeArea()
+                .mask { // cut in half the top layer
+                    Rectangle()
+                        .scaleEffect(x: scaleX, y: 1.0, anchor: .leading)
+                        .animation(.easeOut(duration: 1), value: scaleX)
+                        .onAppear {
+                            scaleX = 0.5
+                        }
+                        .ignoresSafeArea()
                 }
+                
         }
         .safeAreaInset(edge: .bottom) {
             Button("ENTER") {}
