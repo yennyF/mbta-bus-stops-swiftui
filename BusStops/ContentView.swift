@@ -7,15 +7,6 @@
 
 import SwiftUI
 
-// Help for printing the internal name of the font
-struct PrintFonts: View {
-    var body: some View {
-        List(UIFont.familyNames.filter { $0.contains("Bodoni") }, id: \.self) { family in
-            Text("\(family): \(UIFont.fontNames(forFamilyName: family).joined(separator: ", "))")
-        }
-    }
-}
-
 struct SplashLayer: View {
     let foreground: Color
     let background: Color
