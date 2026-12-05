@@ -14,8 +14,8 @@ struct StopCard: View {
     let showVehicleType: Bool = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.medium) {
-            HStack(spacing: Spacing.small) {
+        VStack(alignment: .leading, spacing: Spacing.small) {
+            HStack(spacing: Spacing.medium) {
                 if showVehicleType, let vehicleIcon = stop.vehicleIcon {
                     Image(systemName: vehicleIcon)
                         .font(.subheadline)
@@ -24,16 +24,19 @@ struct StopCard: View {
                     .font(.headline)
             }
 
-            HStack(spacing: Spacing.xSmall) {
-                Text("\(distance, specifier: "%.2f") mi")
+            HStack(spacing: Spacing.medium) {
+                Text("\(distance, specifier: "%.2f") mi").foregroundStyle(
+                    .secondary
+                )
 
                 if let walkingTime {
-                    Text("·")
+                    separator
                     Text(walkingTime)
+                        .foregroundStyle(.secondary)
                 }
 
                 if stop.wheelchairBoarding == 1 {
-                    Text("·")
+                    separator
                     Image(systemName: "figure.roll")
                         .font(.caption)
                         .foregroundStyle(.blue)
@@ -46,7 +49,11 @@ struct StopCard: View {
                     .foregroundStyle(.secondary)
             }
         }
+    }
 
+    private var separator: some View {
+        Text("·")
+            .foregroundStyle(.secondary)
     }
 }
 
