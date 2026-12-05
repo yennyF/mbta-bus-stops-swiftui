@@ -12,6 +12,11 @@ private enum LoadingStatus {
     case idle, initialLoading, reloading
 }
 
+private struct FetchKey: Equatable {
+    let location: CLLocation?
+    let radius: Double
+}
+
 struct StopListView: View {
     private let client = APIClient()
     @State private var locationManager: LocationManager
@@ -40,17 +45,13 @@ struct StopListView: View {
         NavigationStack {
             List {
                 if locationManager.isLocationOff {
-                    Text(
-                        "Location is off. Turn it on in Settings to see nearby stops."
-                    )
-                    .foregroundStyle(.secondary)
+                    locationOffView
                 } else if let location = locationManager.location,
                     loadingStatus != .initialLoading
                 {
                     Section {
                         if visibleStops.isEmpty {
-                            Text("No stops nearby")
-                                .foregroundStyle(.secondary)
+                            emptyView
                         }
                         ForEach(visibleStops) { stop in
                             StopCard(
@@ -63,7 +64,7 @@ struct StopListView: View {
                         }
                     }
                 } else {
-                    Section { skeleton }
+                    Section { skeletonView }
                 }
             }
             .alert("Couldn't Load Stops", isPresented: .constant(error != nil))
@@ -120,16 +121,23 @@ struct StopListView: View {
         }
     }
 
-    private var skeleton: some View {
+    private var skeletonView: some View {
         ForEach(0..<5, id: \.self) { _ in
             StopCard(stop: .sample, distance: 0.3)
         }
         .redacted(reason: .placeholder)
     }
 
-    private struct FetchKey: Equatable {
-        let location: CLLocation?
-        let radius: Double
+    private var emptyView: some View {
+        Text("No stops nearby")
+            .foregroundStyle(.secondary)
+    }
+
+    private var locationOffView: some View {
+        Text(
+            "Location is off. Turn it on in Settings to see nearby stops."
+        )
+        .foregroundStyle(.secondary)
     }
 
     private func loadStops() async {
