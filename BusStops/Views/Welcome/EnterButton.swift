@@ -11,18 +11,19 @@ struct EnterButton: View {
     @State private var opacity: Double = 0.0
 
     var body: some View {
-        ZStack {
-            Button("ENTER") {}
-                .buttonStyle(.glass)
-                .buttonSizing(.flexible)
-                .controlSize(.large)
-                .opacity(opacity)
+        NavigationLink {
+            StopListView()
+                .navigationBarBackButtonHidden()
+        } label: {
+            Text("ENTER")
         }
+        .buttonStyle(.glass)
+        .buttonSizing(.flexible)
+        .controlSize(.large)
         .padding(.horizontal, 42)
+        .opacity(opacity)
         .onAppear {
-            withAnimation(
-                .bouncy(duration: WelcomeAnimation.duration).delay(WelcomeAnimation.delay)
-            ) {
+            withAnimation(.easeIn.delay(WelcomeAnimation.delay)) {
                 opacity = 1
             }
         }

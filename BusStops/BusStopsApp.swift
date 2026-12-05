@@ -9,9 +9,11 @@ import SwiftUI
 
 @main
 struct BusStopsApp: App {
+    @State private var locationManager = LocationManager()
+
     var body: some Scene {
         WindowGroup {
-            WelcomeView()
+            WelcomeView().environment(locationManager)
         }
     }
 }

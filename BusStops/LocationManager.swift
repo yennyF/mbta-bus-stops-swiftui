@@ -61,3 +61,11 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
         print("Failed to get location: \(error.localizedDescription)")
     }
 }
+
+extension LocationManager {
+    static var sample: LocationManager {
+        LocationManager(
+            location: CLLocation(latitude: 42.354567, longitude: -71.065249)
+        )
+    }
+}

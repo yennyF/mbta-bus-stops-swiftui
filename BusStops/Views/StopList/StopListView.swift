@@ -18,8 +18,7 @@ private struct FetchKey: Equatable {
 }
 
 struct StopListView: View {
-    private let client = APIClient()
-    @State private var locationManager: LocationManager
+    @Environment(LocationManager.self) private var locationManager
 
     @State private var stops: [Stop] = []
     private var visibleStops: [Stop] {
@@ -37,22 +36,18 @@ struct StopListView: View {
     @State private var radiusMiles: Double = 10.0  // Must match one of the picker's tags
     @State private var wheelchairOnly = false
 
-    init(locationManager: LocationManager = LocationManager()) {
-        _locationManager = State(initialValue: locationManager)
-    }
-
     var body: some View {
-        NavigationStack {
-            List {
-                if locationManager.isLocationOff {
-                    locationOffView
-                } else if let location = locationManager.location,
-                    loadingStatus != .initialLoading
-                {
-                    Section {
-                        if visibleStops.isEmpty {
-                            emptyView
-                        }
+
+        List {
+            if locationManager.isLocationOff {
+                locationOffView
+            } else if let location = locationManager.location,
+                loadingStatus != .initialLoading
+            {
+                Section {
+                    if visibleStops.isEmpty {
+                        emptyView
+                    } else {
                         ForEach(visibleStops) { stop in
                             NavigationLink {
                                 StopDetailView(stopId: stop.id)
@@ -67,64 +62,62 @@ struct StopListView: View {
                                     )
                                 )
                             }
-
-                        }
-                    }
-                } else {
-                    Section { skeletonView }
-                }
-            }
-            .alert("Couldn't Load Stops", isPresented: .constant(error != nil))
-            {
-                Button("Try Again") { Task { await loadStops() } }
-                Button("Cancel", role: .cancel) { error = nil }
-            } message: {
-                Text(error?.localizedDescription ?? "")
-            }
-            .overlay {
-                if loadingStatus == .reloading { ProgressView() }
-            }
-            .refreshable {
-                guard !isLoading else { return }
-                await loadStops()
-            }
-            .navigationTitle("Nearby Bus Stops")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showFilters = true
-                    } label: {
-                        Image(systemName: "slider.horizontal.3")
-                    }
-                    .accessibilityLabel("Filters")
-                }
-            }
-            .sheet(isPresented: $showFilters) {
-                NavigationStack {
-                    Form {
-                        StopFilters(
-                            radiusMiles: $radiusMiles,
-                            wheelchairOnly: $wheelchairOnly
-                        )
-                    }
-                    .navigationTitle("Filters")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("Done") { showFilters = false }
                         }
                     }
                 }
-                .presentationDetents([.medium])
+            } else {
+                Section { skeletonView }
             }
-            .task(
-                id: FetchKey(
-                    location: locationManager.location,
-                    radius: radiusMiles,
-                )
-            ) {
-                await loadStops()
+        }
+        .alert("Couldn't Load Stops", isPresented: .constant(error != nil)) {
+            Button("Try Again") { Task { await loadStops() } }
+            Button("Cancel", role: .cancel) { error = nil }
+        } message: {
+            Text(error?.localizedDescription ?? "")
+        }
+        .overlay {
+            if loadingStatus == .reloading { ProgressView() }
+        }
+        .refreshable {
+            guard !isLoading else { return }
+            await loadStops()
+        }
+        .navigationTitle("Nearby Bus Stops")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    showFilters = true
+                } label: {
+                    Image(systemName: "slider.horizontal.3")
+                }
+                .accessibilityLabel("Filters")
             }
+        }
+        .sheet(isPresented: $showFilters) {
+            NavigationStack {
+                Form {
+                    StopFilters(
+                        radiusMiles: $radiusMiles,
+                        wheelchairOnly: $wheelchairOnly
+                    )
+                }
+                .navigationTitle("Filters")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { showFilters = false }
+                    }
+                }
+            }
+            .presentationDetents([.medium])
+        }
+        .task(
+            id: FetchKey(
+                location: locationManager.location,
+                radius: radiusMiles,
+            )
+        ) {
+            await loadStops()
         }
     }
 
@@ -154,7 +147,7 @@ struct StopListView: View {
         isLoading = true
         defer { isLoading = false }
         do {
-            stops = try await client.nearbyBusStops(
+            stops = try await APIClient().nearbyBusStops(
                 latitude: coordinate.latitude,
                 longitude: coordinate.longitude,
                 radius: radiusMiles * 0.02  // radius miles to degrees
@@ -168,10 +161,8 @@ struct StopListView: View {
 }
 
 #Preview {
-    StopListView(
-        locationManager: LocationManager(
-            // Set a Boston location for testing            
-            location: CLLocation(latitude: 42.354567, longitude: -71.065249)
-        )
-    )
+    NavigationStack {
+        StopListView()
+            .environment(LocationManager.sample)
+    }
 }
