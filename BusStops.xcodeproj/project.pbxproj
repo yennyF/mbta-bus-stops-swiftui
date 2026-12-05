@@ -8,6 +8,7 @@
 
 /* Begin PBXFileReference section */
 		AB80E3F830C2163300F948B1 /* BusStops.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BusStops.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		ABE4ACCF30C4186B00B2EF39 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = README.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -45,6 +46,7 @@
 		AB80E3EF30C2163300F948B1 = {
 			isa = PBXGroup;
 			children = (
+				ABE4ACCF30C4186B00B2EF39 /* README.md */,
 				AB80E3FA30C2163300F948B1 /* BusStops */,
 				AB80E3F930C2163300F948B1 /* Products */,
 			);
