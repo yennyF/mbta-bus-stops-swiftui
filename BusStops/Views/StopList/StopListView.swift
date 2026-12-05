@@ -10,86 +10,94 @@ import SwiftUI
 
 struct StopListView: View {
     private let client = APIClient()
-    @State private var stops: [Stop] = []
-    @State private var error: Error?
     @State private var locationManager: LocationManager
+
+    @State private var stops: [Stop] = []
+    private var visibleStops: [Stop] {
+        wheelchairOnly ? stops.filter { $0.wheelchairBoarding == 1 } : stops
+    }
+
+    @State private var error: Error?
+    @State private var isLoading = false
+
+    @State private var radiusMiles: Double = 10.0  // Must match one of the picker's tags
+    @State private var wheelchairOnly = false
 
     init(locationManager: LocationManager = LocationManager()) {
         _locationManager = State(initialValue: locationManager)
     }
 
     var body: some View {
-        List {
-            Section("My location") {
+        NavigationStack {
+            List {
+                StopFilters(
+                    radiusMiles: $radiusMiles,
+                    wheelchairOnly: $wheelchairOnly
+                )
+
                 if let location = locationManager.location {
-                    Text("You're here:")
-                        .foregroundStyle(.secondary)
-                    Text(
-                        String(
-                            format: "%.4f, %.4f",
-                            location.coordinate.latitude,
-                            location.coordinate.longitude
-                        )
-                    )
-                    .font(.headline)
+                    Section("Nearby bus stops") {
+                        if isLoading {
+                            ForEach(0..<5, id: \.self) { _ in
+                                StopCard(stop: .sample, distance: 0.3)
+                            }
+                            .redacted(reason: .placeholder)
+                        } else if visibleStops.isEmpty {
+                            Text("No stops nearby")
+                                .foregroundStyle(.secondary)
+                        }
+                        ForEach(visibleStops) { stop in
+                            StopCard(
+                                stop: stop,
+                                distance: stop.distanceInMiles(from: location),
+                                walkingTime: stop.walkingTimeText(
+                                    from: location
+                                )
+                            )
+                        }
+                    }
                 } else {
                     Text("Finding your location…")
                         .foregroundStyle(.secondary)
                 }
             }
-            Section("Nearby stops") {
-                if stops.isEmpty {
-                    Text("No stops nearby")
-                        .foregroundStyle(.secondary)
-                }
-                ForEach(stops) { stop in
-                    StopCard(stop)
-                }
+            .refreshable {
+                guard !isLoading else { return }
+                await loadStops()
             }
-        }
-        .overlay {
-            if stops.isEmpty && error == nil { ProgressView() }
-        }
-        .task(id: locationManager.location) {
-            guard let coordinate = locationManager.location?.coordinate else {
-                return
-            }
-            do {
-                let response = try await client.fetch(
-                    "/stops",
-                    queryItems: [
-                        URLQueryItem(
-                            name: "filter[latitude]",
-                            value: "\(coordinate.latitude)"
-                        ),
-                        URLQueryItem(
-                            name: "filter[longitude]",
-                            value: "\(coordinate.longitude)"
-                        ),
-                        URLQueryItem(name: "filter[radius]", value: "0.01"),
-                        URLQueryItem(name: "filter[route_type]", value: "3"),
-                        URLQueryItem(name: "sort", value: "distance"),
-                    ],
-                    as: StopsResponse.self
+            .navigationTitle("Bus Stops")
+            .task(
+                id: FetchKey(
+                    location: locationManager.location,
+                    radius: radiusMiles,
                 )
-
-                //                var seen = Set<String>()
-                //                var result: [Stop] = []
-                //
-                //                for dto in response.data {
-                //                    let stop = dto.toModel()
-                //                    let key = stop.parentStationID ?? stop.id
-                //                    if seen.contains(key) { continue }
-                //                    seen.insert(key)
-                //                    result.append(stop)
-                //                }
-                //                stops = result
-                stops = response.data.map { $0.toModel() }
-
-            } catch {
-                self.error = error
-                print(error)
+            ) {
+                await loadStops()
             }
+        }
+    }
+
+    private struct FetchKey: Equatable {
+        let location: CLLocation?
+        let radius: Double
+    }
+
+    private func loadStops() async {
+        guard let coordinate = locationManager.location?.coordinate else {
+            return
+        }
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            stops = try await client.nearbyBusStops(
+                latitude: coordinate.latitude,
+                longitude: coordinate.longitude,
+                radius: radiusMiles * 0.02  // radius miles to degrees
+            )
+            error = nil
+        } catch {
+            self.error = error
+            print(error)
         }
     }
 }

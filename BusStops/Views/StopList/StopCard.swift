@@ -9,22 +9,31 @@ import SwiftUI
 
 struct StopCard: View {
     let stop: Stop
-
-    init(_ stop: Stop) {
-        self.stop = stop
-    }
+    let distance: Double  // distance in miles
+    var walkingTime: String? = nil
+    let showVehicleType: Bool = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.small) {
             HStack(spacing: Spacing.small) {
-                if let vehicleIcon = stop.vehicleIcon {
+                if showVehicleType, let vehicleIcon = stop.vehicleIcon {
                     Image(systemName: vehicleIcon)
-                        .font(.headline)
+                        .font(.subheadline)
                 }
                 Text(stop.name)
                     .font(.headline)
-                Spacer()
+            }
+
+            HStack(spacing: Spacing.xSmall) {
+                Text("\(distance, specifier: "%.2f") mi")
+
+                if let walkingTime {
+                    Text("·")
+                    Text(walkingTime)
+                }
+
                 if stop.wheelchairBoarding == 1 {
+                    Text("·")
                     Image(systemName: "figure.roll")
                         .font(.subheadline)
                         .foregroundStyle(.blue)
@@ -36,20 +45,11 @@ struct StopCard: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
-
-//            ForEach(
-//                Array(
-//                    Mirror(reflecting: stop).children.enumerated()
-//                ),
-//                id: \.offset
-//            ) { _, child in
-//                Text("\(child.label ?? ""): \(String(describing: child.value))")
-//            }
         }
 
     }
 }
 
 #Preview {
-    StopCard(Stop.sample)
+    StopCard(stop: Stop.sample, distance: 2.2, walkingTime: "5 min")
 }

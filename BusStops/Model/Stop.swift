@@ -5,6 +5,8 @@
 //  Created by Yenny on 12/4/26.
 //
 
+import CoreLocation
+
 struct Stop: Identifiable {
     let id: String
     let parentStationID: String?
@@ -25,7 +27,7 @@ struct Stop: Identifiable {
     static let sample = Stop(
         id: "000",
         parentStationID: nil,
-        wheelchairBoarding: 0,
+        wheelchairBoarding: 1,
         vehicleType: 3,
         platformName: "Red Line",
         platformCode: "5",
@@ -81,13 +83,30 @@ extension Stop {
     }
 
     var locationText: String? {
-        if let on = onStreet, !on.isEmpty {
-            return on
+        let on = onStreet?.isEmpty == false ? onStreet : nil
+        let at = atStreet?.isEmpty == false ? atStreet : nil
+
+        switch (on, at) {
+        case (let on?, let at?): return "\(on) at \(at)"
+        case (let on?, nil): return on
+        default:
+            return municipality?.isEmpty == false ? municipality : nil
         }
-        if let city = municipality, !city.isEmpty {
-            return city
-        }
-        return nil
+    }
+
+    func distanceInMiles(from location: CLLocation) -> Double {
+        let stopLocation = CLLocation(latitude: latitude, longitude: longitude)
+        let meters = location.distance(from: stopLocation)
+        return meters / 1609.344
+    }
+
+    func walkingTimeText(from location: CLLocation) -> String {
+        let miles = distanceInMiles(from: location)
+        let minutes = max(1, (miles * 20).rounded())  // about 3 mph, at least 1 minute
+        let duration = Duration.seconds(minutes * 60)
+        return duration.formatted(
+            .units(allowed: [.hours, .minutes], width: .abbreviated)
+        )
     }
 }
 
@@ -99,7 +118,7 @@ struct StopDTO: Decodable {
     struct RelationshipRef: Decodable {
         let data: ResourceID?
     }
-    
+
     struct ResourceID: Decodable {
         let id: String
         let type: String

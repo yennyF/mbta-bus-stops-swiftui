@@ -13,7 +13,7 @@ struct APIClient {
 
     private let decoder: JSONDecoder = {
         let decoder = JSONDecoder()
-//        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        //        decoder.keyDecodingStrategy = .convertFromSnakeCase
         return decoder
     }()
 
@@ -26,7 +26,7 @@ struct APIClient {
         if !queryItems.isEmpty {
             url.append(queryItems: queryItems)
         }
-        
+
         var request = URLRequest(url: url)
         if let apiKey {
             request.setValue(apiKey, forHTTPHeaderField: "x-api-key")
@@ -39,5 +39,40 @@ struct APIClient {
             throw URLError(.badServerResponse)
         }
         return try decoder.decode(T.self, from: data)
+    }
+
+    func nearbyBusStops(
+        latitude: Double,
+        longitude: Double,
+        radius: Double
+    ) async throws -> [Stop] {
+        let queryItems = [
+            URLQueryItem(name: "filter[latitude]", value: String(latitude)),
+            URLQueryItem(name: "filter[longitude]", value: String(longitude)),
+            URLQueryItem(name: "filter[radius]", value: String(radius)),
+            URLQueryItem(name: "filter[route_type]", value: "3"),  // Get only bus
+            URLQueryItem(name: "page[limit]", value: "50"),  // Could return thousands of stops, so limit to the closest 50
+            URLQueryItem(name: "sort", value: "distance"),
+            URLQueryItem(
+                name: "fields[stop]",
+                value: [
+                    "name",
+                    "wheelchair_boarding",
+                    "vehicle_type",
+                    "at_street",
+                    "on_street",
+                    "municipality",
+                    "latitude",
+                    "longitude",
+                ].joined(separator: ",")
+            ),
+        ]
+
+        let response = try await fetch(
+            "/stops",
+            queryItems: queryItems,
+            as: StopsResponse.self
+        )
+        return response.data.map { $0.toModel() }
     }
 }
