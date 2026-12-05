@@ -75,4 +75,8 @@ struct APIClient {
         )
         return response.data.map { $0.toModel() }
     }
+
+    func stop(id: String) async throws -> Stop {
+        try await fetch("/stops/\(id)", as: StopResponse.self).data.toModel()
+    }
 }

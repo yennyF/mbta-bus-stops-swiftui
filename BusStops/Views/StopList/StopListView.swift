@@ -54,13 +54,20 @@ struct StopListView: View {
                             emptyView
                         }
                         ForEach(visibleStops) { stop in
-                            StopCard(
-                                stop: stop,
-                                distance: stop.distanceInMiles(from: location),
-                                walkingTime: stop.walkingTimeText(
-                                    from: location
+                            NavigationLink {
+                                StopDetailView(stopId: stop.id)
+                            } label: {
+                                StopCard(
+                                    stop: stop,
+                                    distance: stop.distanceInMiles(
+                                        from: location
+                                    ),
+                                    walkingTime: stop.walkingTimeText(
+                                        from: location
+                                    )
                                 )
-                            )
+                            }
+
                         }
                     }
                 } else {

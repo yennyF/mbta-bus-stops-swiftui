@@ -169,3 +169,7 @@ struct StopDTO: Decodable {
 struct StopsResponse: Decodable {
     let data: [StopDTO]
 }
+
+struct StopResponse: Decodable {
+    let data: StopDTO
+}
