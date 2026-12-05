@@ -13,29 +13,38 @@ struct StopCard: View {
     init(_ stop: Stop) {
         self.stop = stop
     }
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.small) {
             HStack(spacing: Spacing.small) {
-                if let vehicleIcon = stop.attributes.vehicleIcon {
+                if let vehicleIcon = stop.vehicleIcon {
                     Image(systemName: vehicleIcon)
                         .font(.headline)
                 }
-                Text(stop.attributes.name)
+                Text(stop.name)
                     .font(.headline)
                 Spacer()
-                if stop.attributes.wheelchairBoarding == 1 {
+                if stop.wheelchairBoarding == 1 {
                     Image(systemName: "figure.roll")
                         .font(.subheadline)
                         .foregroundStyle(.blue)
                 }
             }
 
-            if let location = stop.attributes.locationText {
+            if let location = stop.locationText {
                 Text(location)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
+
+//            ForEach(
+//                Array(
+//                    Mirror(reflecting: stop).children.enumerated()
+//                ),
+//                id: \.offset
+//            ) { _, child in
+//                Text("\(child.label ?? ""): \(String(describing: child.value))")
+//            }
         }
 
     }

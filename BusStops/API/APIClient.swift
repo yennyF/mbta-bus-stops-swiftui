@@ -13,13 +13,21 @@ struct APIClient {
 
     private let decoder: JSONDecoder = {
         let decoder = JSONDecoder()
-        decoder.keyDecodingStrategy = .convertFromSnakeCase
+//        decoder.keyDecodingStrategy = .convertFromSnakeCase
         return decoder
     }()
 
-    func fetch<T: Decodable>(_ path: String, as type: T.Type) async throws -> T
-    {
-        var request = URLRequest(url: baseURL.appending(path: path))
+    func fetch<T: Decodable>(
+        _ path: String,
+        queryItems: [URLQueryItem] = [],
+        as type: T.Type
+    ) async throws -> T {
+        var url = baseURL.appending(path: path)
+        if !queryItems.isEmpty {
+            url.append(queryItems: queryItems)
+        }
+        
+        var request = URLRequest(url: url)
         if let apiKey {
             request.setValue(apiKey, forHTTPHeaderField: "x-api-key")
         }
