@@ -47,6 +47,10 @@ struct StopDetailView: View {
                 ErrorBanner()
             }
         }
+        .refreshable {
+            guard !isLoading else { return }
+            await loadStop()
+        }
         .navigationTitle(stop?.name ?? "")
         .task {
             await loadStop()
@@ -57,25 +61,19 @@ struct StopDetailView: View {
         _ label: String,
         _ value: String?,
         icon: String? = nil
-    )
-        -> some View
-    {
-        Group {
-            if let value, !value.isEmpty {
-                LabeledContent {
-                    Text(value)
-                } label: {
-                    if let icon {
-                        Label {
-                            Text(label)
-                        } icon: {
-                            Image(systemName: icon)
-                                .font(.caption)
-                        }
-                    } else {
-                        Text(label)
-                    }
+    ) -> some View {
+        LabeledContent {
+            Text(value?.isEmpty == false ? value! : "-")
+                .foregroundStyle(.secondary)
+        } label: {
+            if let icon {
+                Label {
+                    Text(label)
+                } icon: {
+                    Image(systemName: icon).font(.caption)
                 }
+            } else {
+                Text(label)
             }
         }
     }

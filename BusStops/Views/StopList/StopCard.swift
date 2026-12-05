@@ -35,7 +35,7 @@ struct StopCard: View {
                 if stop.wheelchairBoarding == 1 {
                     Text("·")
                     Image(systemName: "figure.roll")
-                        .font(.subheadline)
+                        .font(.caption)
                         .foregroundStyle(.blue)
                 }
             }
