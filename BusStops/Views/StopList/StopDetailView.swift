@@ -42,11 +42,10 @@ struct StopDetailView: View {
                 skeletonView
             }
         }
-        .alert("Couldn't Load Stop", isPresented: .constant(error != nil)) {
-            Button("Try Again") { Task { await loadStop() } }
-            Button("Cancel", role: .cancel) { error = nil }
-        } message: {
-            Text(error?.localizedDescription ?? "")
+        .safeAreaInset(edge: .bottom) {
+            if error != nil {
+                ErrorBanner()
+            }
         }
         .navigationTitle(stop?.name ?? "")
         .task {

@@ -37,7 +37,6 @@ struct StopListView: View {
     @State private var wheelchairOnly = false
 
     var body: some View {
-
         List {
             if locationManager.isLocationOff {
                 locationOffView
@@ -69,11 +68,10 @@ struct StopListView: View {
                 Section { skeletonView }
             }
         }
-        .alert("Couldn't Load Stops", isPresented: .constant(error != nil)) {
-            Button("Try Again") { Task { await loadStops() } }
-            Button("Cancel", role: .cancel) { error = nil }
-        } message: {
-            Text(error?.localizedDescription ?? "")
+        .safeAreaInset(edge: .bottom) {
+            if error != nil {
+                ErrorBanner()
+            }
         }
         .overlay {
             if loadingStatus == .reloading { ProgressView() }
