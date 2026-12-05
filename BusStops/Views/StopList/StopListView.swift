@@ -8,6 +8,10 @@
 import CoreLocation
 import SwiftUI
 
+private enum LoadingStatus {
+    case idle, initialLoading, reloading
+}
+
 struct StopListView: View {
     private let client = APIClient()
     @State private var locationManager: LocationManager
@@ -19,7 +23,12 @@ struct StopListView: View {
 
     @State private var error: Error?
     @State private var isLoading = false
+    private var loadingStatus: LoadingStatus {
+        if !isLoading { return .idle }
+        return stops.isEmpty ? .initialLoading : .reloading
+    }
 
+    @State private var showFilters = false
     @State private var radiusMiles: Double = 10.0  // Must match one of the picker's tags
     @State private var wheelchairOnly = false
 
@@ -30,19 +39,16 @@ struct StopListView: View {
     var body: some View {
         NavigationStack {
             List {
-                StopFilters(
-                    radiusMiles: $radiusMiles,
-                    wheelchairOnly: $wheelchairOnly
-                )
-
-                if let location = locationManager.location {
-                    Section("Nearby bus stops") {
-                        if isLoading {
-                            ForEach(0..<5, id: \.self) { _ in
-                                StopCard(stop: .sample, distance: 0.3)
-                            }
-                            .redacted(reason: .placeholder)
-                        } else if visibleStops.isEmpty {
+                if locationManager.isLocationOff {
+                    Text(
+                        "Location is off. Turn it on in Settings to see nearby stops."
+                    )
+                    .foregroundStyle(.secondary)
+                } else if let location = locationManager.location,
+                    loadingStatus != .initialLoading
+                {
+                    Section {
+                        if visibleStops.isEmpty {
                             Text("No stops nearby")
                                 .foregroundStyle(.secondary)
                         }
@@ -57,15 +63,52 @@ struct StopListView: View {
                         }
                     }
                 } else {
-                    Text("Finding your location…")
-                        .foregroundStyle(.secondary)
+                    Section { skeleton }
                 }
+            }
+            .alert("Couldn't Load Stops", isPresented: .constant(error != nil))
+            {
+                Button("Try Again") { Task { await loadStops() } }
+                Button("Cancel", role: .cancel) { error = nil }
+            } message: {
+                Text(error?.localizedDescription ?? "")
+            }
+            .overlay {
+                if loadingStatus == .reloading { ProgressView() }
             }
             .refreshable {
                 guard !isLoading else { return }
                 await loadStops()
             }
-            .navigationTitle("Bus Stops")
+            .navigationTitle("Nearby Bus Stops")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showFilters = true
+                    } label: {
+                        Image(systemName: "slider.horizontal.3")
+                    }
+                    .accessibilityLabel("Filters")
+                }
+            }
+            .sheet(isPresented: $showFilters) {
+                NavigationStack {
+                    Form {
+                        StopFilters(
+                            radiusMiles: $radiusMiles,
+                            wheelchairOnly: $wheelchairOnly
+                        )
+                    }
+                    .navigationTitle("Filters")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") { showFilters = false }
+                        }
+                    }
+                }
+                .presentationDetents([.medium])
+            }
             .task(
                 id: FetchKey(
                     location: locationManager.location,
@@ -75,6 +118,13 @@ struct StopListView: View {
                 await loadStops()
             }
         }
+    }
+
+    private var skeleton: some View {
+        ForEach(0..<5, id: \.self) { _ in
+            StopCard(stop: .sample, distance: 0.3)
+        }
+        .redacted(reason: .placeholder)
     }
 
     private struct FetchKey: Equatable {

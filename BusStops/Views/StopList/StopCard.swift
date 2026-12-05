@@ -14,7 +14,7 @@ struct StopCard: View {
     let showVehicleType: Bool = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.small) {
+        VStack(alignment: .leading, spacing: Spacing.medium) {
             HStack(spacing: Spacing.small) {
                 if showVehicleType, let vehicleIcon = stop.vehicleIcon {
                     Image(systemName: vehicleIcon)

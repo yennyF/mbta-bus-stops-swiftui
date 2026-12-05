@@ -13,9 +13,14 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     var location: CLLocation?
 
+    var authorizationStatus: CLAuthorizationStatus = .notDetermined
+    var isLocationOff: Bool {
+        authorizationStatus == .denied || authorizationStatus == .restricted
+    }
+
     init(location: CLLocation? = nil) {
         super.init()
-        
+
         if let location {
             self.location = location  // fixed location: skip CoreLocation entirely
         } else {
@@ -30,6 +35,8 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
 
     /// fires when the user responds. As soon as they say yes, we ask for an actual location reading
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        authorizationStatus = manager.authorizationStatus
+
         switch manager.authorizationStatus {
         case .notDetermined:
             manager.requestWhenInUseAuthorization()
