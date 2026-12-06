@@ -8,7 +8,7 @@
 import CoreLocation
 import SwiftUI
 
-struct StopListView: View {
+struct NearbyStopsView: View {
     @Environment(LocationManager.self) private var locationManager
 
     @State private var stops: [Stop] = []
@@ -16,10 +16,10 @@ struct StopListView: View {
     @State private var isLoading = false
 
     var body: some View {
-        MapView(stops: stops)
+        StopMap(stops: stops)
             .sheet(isPresented: .constant(true)) {
                 NavigationStack {
-                    ListView(
+                    StopList(
                         stops: stops,
                         isLoading: isLoading
                     )
@@ -68,7 +68,7 @@ struct StopListView: View {
 
 #Preview {
     NavigationStack {
-        StopListView()
+        NearbyStopsView()
             .environment(LocationManager.sample)
     }
 }

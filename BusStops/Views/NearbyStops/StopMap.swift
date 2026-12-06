@@ -9,7 +9,7 @@ import CoreLocation
 import MapKit
 import SwiftUI
 
-struct MapView: View {
+struct StopMap: View {
     @Environment(LocationManager.self) private var locationManager
 
     let stops: [Stop]
@@ -55,7 +55,7 @@ struct MapView: View {
 
 #Preview {
     NavigationStack {
-        MapView(stops: [Stop.sample])
+        StopMap(stops: [Stop.sample])
             .environment(LocationManager.sample)
     }
 }

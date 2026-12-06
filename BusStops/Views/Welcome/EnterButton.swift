@@ -12,7 +12,7 @@ struct EnterButton: View {
 
     var body: some View {
         NavigationLink {
-            StopListView()
+            NearbyStopsView()
                 .navigationBarBackButtonHidden()
         } label: {
             Text("ENTER")

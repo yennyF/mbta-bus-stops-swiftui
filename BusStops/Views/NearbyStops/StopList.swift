@@ -8,7 +8,7 @@
 import CoreLocation
 import SwiftUI
 
-struct ListView: View {
+struct StopList: View {
     @Environment(LocationManager.self) private var locationManager
 
     let stops: [Stop]
@@ -59,7 +59,7 @@ struct ListView: View {
 
 #Preview {
     NavigationStack {
-        ListView(
+        StopList(
             stops: [Stop.sample, Stop.sample, Stop.sample],
             isLoading: false
         )
