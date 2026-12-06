@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ErrorBanner: View {
-    var message = "The bus data missed its stop. Pull to refresh."
+    var message = "Something goes wrong"
 
     var body: some View {
         Label(

@@ -44,13 +44,18 @@ struct APIClient {
     func nearbyBusStops(
         latitude: Double,
         longitude: Double,
-        radius: Double
     ) async throws -> [Stop] {
+        // MBTA's documented approximation: 0.02 degrees is approximately 1 mile
+        let radius = 0.25 * 0.02  // miles to degrees
+        
         let queryItems = [
             URLQueryItem(name: "filter[latitude]", value: String(latitude)),
             URLQueryItem(name: "filter[longitude]", value: String(longitude)),
             URLQueryItem(name: "filter[radius]", value: String(radius)),
-            URLQueryItem(name: "filter[route_type]", value: "3"),  // Get only bus
+            URLQueryItem(
+                name: "filter[route_type]",
+                value: String(VehicleType.bus.rawValue)
+            ),
             URLQueryItem(name: "page[limit]", value: "50"),  // Could return thousands of stops, so limit to the closest 50
             URLQueryItem(name: "sort", value: "distance"),
             URLQueryItem(

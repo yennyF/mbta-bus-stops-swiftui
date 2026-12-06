@@ -20,6 +20,7 @@ struct StopDTO: Decodable {
     }
 
     struct Attributes: Decodable {
+        let wheelchair_boarding: Int
         let name: String
         let description: String?
         let address: String?
@@ -32,13 +33,11 @@ struct StopDTO: Decodable {
         let platform_code: String?
         let location_type: Int?
         let vehicle_type: Int?
-        let wheelchair_boarding: Int?
     }
 
     struct Relationships: Decodable {
         let parent_station: RelationshipRef?
     }
-
 }
 
 extension StopDTO {
@@ -47,15 +46,15 @@ extension StopDTO {
         return Stop(
             id: id,
             parentStationID: relationships?.parent_station?.data?.id,
-            wheelchairBoarding: a.wheelchair_boarding,
-            vehicleType: a.vehicle_type,
+            wheelchairBoarding: WheelchairBoarding(rawValue: a.wheelchair_boarding) ?? .noInformation,
+            vehicleType: a.vehicle_type.flatMap { VehicleType(rawValue: $0) },
             platformName: a.platform_name,
             platformCode: a.platform_code,
             onStreet: a.on_street,
             name: a.name,
             municipality: a.municipality,
             longitude: a.longitude,
-            locationType: a.location_type,
+            locationType: a.location_type.flatMap { LocationType(rawValue: $0) },
             latitude: a.latitude,
             description: a.description,
             atStreet: a.at_street,

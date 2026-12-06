@@ -5,18 +5,18 @@
 //  Created by Yenny on 12/4/26.
 //
 
+import CoreLocation
 import SwiftUI
 
 struct StopCard: View {
     let stop: Stop
-    let distance: Double  // distance in miles
-    var walkingTime: String? = nil
     let showVehicleType: Bool = false
+    let location: CLLocation
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.small) {
             HStack(spacing: Spacing.medium) {
-                if showVehicleType, let vehicleIcon = stop.vehicleIcon {
+                if showVehicleType, let vehicleIcon = stop.vehicleType?.icon {
                     Image(systemName: vehicleIcon)
                         .font(.subheadline)
                 }
@@ -25,28 +25,15 @@ struct StopCard: View {
             }
 
             HStack(spacing: Spacing.medium) {
-                Text("\(distance, specifier: "%.2f") mi").foregroundStyle(
-                    .secondary
-                )
-
-                if let walkingTime {
-                    separator
-                    Text(walkingTime)
-                        .foregroundStyle(.secondary)
-                }
-
-                if stop.wheelchairBoarding == 1 {
+                Text(stop.formattedDistance(from: location))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                if stop.wheelchairBoarding == WheelchairBoarding.accessible {
                     separator
                     Image(systemName: "figure.roll")
                         .font(.caption)
                         .foregroundStyle(.blue)
                 }
-            }
-
-            if let location = stop.locationText {
-                Text(location)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
             }
         }
     }
@@ -58,5 +45,11 @@ struct StopCard: View {
 }
 
 #Preview {
-    StopCard(stop: Stop.sample, distance: 2.2, walkingTime: "5 min")
+    StopCard(
+        stop: Stop.sample,
+        location: CLLocation(
+            latitude: Stop.sample.latitude + 10,
+            longitude: Stop.sample.longitude
+        )
+    )
 }
