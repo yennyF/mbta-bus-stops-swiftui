@@ -1,5 +1,5 @@
 //
-//  MapView.swift
+//  StopMap.swift
 //  BusStops
 //
 //  Created by Yenny on 12/6/26.
@@ -15,12 +15,11 @@ struct StopMap: View {
     let stops: [Stop]
 
     @State private var position: MapCameraPosition = .automatic
-    //    @State private var position2: MapCameraPosition = .userLocation(
-    //        fallback: .automatic
-    //    )
+    
+    @Binding var selectedStopId: String?
 
     var body: some View {
-        Map(position: $position, interactionModes: .all) {
+        Map(position: $position, interactionModes: .all, selection: $selectedStopId) {
             UserAnnotation()
             ForEach(stops) { stop in
                 Marker(
@@ -55,7 +54,7 @@ struct StopMap: View {
 
 #Preview {
     NavigationStack {
-        StopMap(stops: [Stop.sample])
+        StopMap(stops: [Stop.sample], selectedStopId: .constant(nil))
             .environment(LocationManager.sample)
     }
 }

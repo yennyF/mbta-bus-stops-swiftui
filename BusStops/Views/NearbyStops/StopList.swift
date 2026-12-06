@@ -1,5 +1,5 @@
 //
-//  ListView.swift
+//  StopList.swift
 //  BusStops
 //
 //  Created by Yenny on 12/6/26.
@@ -26,7 +26,11 @@ struct StopList: View {
                         emptyView
                     } else {
                         ForEach(stops) { stop in
-                            StopCard(stop: stop, location: location)
+                            NavigationLink {
+                                StopDetailView(stopId: stop.id)
+                            } label: {
+                                StopCard(stop: stop, location: location)
+                            }
                         }
                     }
                 } else {

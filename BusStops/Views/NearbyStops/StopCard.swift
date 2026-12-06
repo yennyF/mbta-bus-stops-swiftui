@@ -1,5 +1,5 @@
 //
-//  StopListView.swift
+//  StopCard.swift
 //  BusStops
 //
 //  Created by Yenny on 12/4/26.

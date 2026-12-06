@@ -1,5 +1,5 @@
 //
-//  StopListView.swift
+//  NearbyStopsView.swift
 //  BusStops
 //
 //  Created by Yenny on 12/4/26.
@@ -12,11 +12,13 @@ struct NearbyStopsView: View {
     @Environment(LocationManager.self) private var locationManager
 
     @State private var stops: [Stop] = []
+    @State var selectedStopId: String?
+
     @State private var error: Error?
     @State private var isLoading = false
 
     var body: some View {
-        StopMap(stops: stops)
+        StopMap(stops: stops, selectedStopId: $selectedStopId)
             .sheet(isPresented: .constant(true)) {
                 NavigationStack {
                     StopList(
@@ -31,9 +33,14 @@ struct NearbyStopsView: View {
                     .enabled(upThrough: .medium)
                 )
                 .interactiveDismissDisabled()
+                .presentationBackground(.black) 
             }
             .task(id: locationManager.location) {
                 await loadStops()
+            }
+            .onChange(of: selectedStopId) { _, id in
+                // TODO change the navigation on the sheet
+                // print("Selected stop:", id ?? "none")
             }
             .safeAreaInset(edge: .top) {
                 if locationManager.isLocationOff {
