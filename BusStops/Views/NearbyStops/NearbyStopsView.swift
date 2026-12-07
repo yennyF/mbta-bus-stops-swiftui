@@ -9,7 +9,7 @@ import CoreLocation
 import SwiftUI
 
 struct NearbyStopsView: View {
-    @Environment(LocationManager.self) private var locationManager
+    var location: CLLocation?
 
     @State private var stops: [Stop] = []
     @State var selectedStopId: String?
@@ -33,9 +33,9 @@ struct NearbyStopsView: View {
                     .enabled(upThrough: .medium)
                 )
                 .interactiveDismissDisabled()
-                .presentationBackground(.black) 
+                .presentationBackground(.black)
             }
-            .task(id: locationManager.location) {
+            .task(id: location) {
                 await loadStops()
             }
             .onChange(of: selectedStopId) { _, id in
@@ -43,19 +43,14 @@ struct NearbyStopsView: View {
                 // print("Selected stop:", id ?? "none")
             }
             .safeAreaInset(edge: .top) {
-                if locationManager.isLocationOff {
-                    ErrorBanner(
-                        message:
-                            "Location is off. Turn it on in Settings to see nearby stops."
-                    )
-                } else if error != nil {
+                if error != nil {
                     ErrorBanner(message: "Couldn't load nearby stops.")
                 }
             }
     }
 
     private func loadStops() async {
-        guard let coordinate = locationManager.location?.coordinate else {
+        guard let coordinate = location?.coordinate else {
             return
         }
         isLoading = true
@@ -63,7 +58,7 @@ struct NearbyStopsView: View {
         do {
             stops = try await APIClient().nearbyBusStops(
                 latitude: coordinate.latitude,
-                longitude: coordinate.longitude,
+                longitude: coordinate.longitude
             )
             error = nil
         } catch {
@@ -75,7 +70,7 @@ struct NearbyStopsView: View {
 
 #Preview {
     NavigationStack {
-        NearbyStopsView()
+        NearbyStopsView(location: LocationManager.sampleLocation)
             .environment(LocationManager.sample)
     }
 }

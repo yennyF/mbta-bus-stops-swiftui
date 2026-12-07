@@ -18,18 +18,13 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
         authorizationStatus == .denied || authorizationStatus == .restricted
     }
 
-    init(location: CLLocation? = nil) {
+    override init() {
         super.init()
-
-        if let location {
-            self.location = location  // fixed location: skip CoreLocation entirely
-        } else {
-            manager.delegate = self  // real location: ask for permission and position
-        }
+        manager.delegate = self
     }
 
-    /// kicks off the permission prompt
-    func requestLocation() {
+    /// Shows the permission prompt
+    func requestPermission() {
         manager.requestWhenInUseAuthorization()
     }
 
@@ -37,13 +32,9 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         authorizationStatus = manager.authorizationStatus
 
-        switch manager.authorizationStatus {
-        case .notDetermined:
-            manager.requestWhenInUseAuthorization()
-        case .authorizedWhenInUse, .authorizedAlways:
+        let status = manager.authorizationStatus
+        if status == .authorizedWhenInUse {
             manager.requestLocation()
-        default:
-            break
         }
     }
 
@@ -64,8 +55,11 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
 
 extension LocationManager {
     static var sample: LocationManager {
-        LocationManager(
-            location: CLLocation(latitude: 42.354567, longitude: -71.065249)
-        )
+        LocationManager()
     }
+    
+    static let sampleLocation: CLLocation = CLLocation(
+        latitude: 42.354567,
+        longitude: -71.065249
+    )
 }

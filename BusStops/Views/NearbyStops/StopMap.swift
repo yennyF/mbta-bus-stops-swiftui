@@ -10,16 +10,19 @@ import MapKit
 import SwiftUI
 
 struct StopMap: View {
-    @Environment(LocationManager.self) private var locationManager
+    var location: CLLocation?
 
     let stops: [Stop]
-
-    @State private var position: MapCameraPosition = .automatic
-    
     @Binding var selectedStopId: String?
 
+    @State private var position: MapCameraPosition = .automatic
+
     var body: some View {
-        Map(position: $position, interactionModes: .all, selection: $selectedStopId) {
+        Map(
+            position: $position,
+            interactionModes: .all,
+            selection: $selectedStopId
+        ) {
             UserAnnotation()
             ForEach(stops) { stop in
                 Marker(
@@ -38,10 +41,12 @@ struct StopMap: View {
         }
         .onAppear {
             // Center on the user once, when the map first appears
-            guard let location = locationManager.location else { return }
+            guard let coordinate = location?.coordinate else {
+                return
+            }
             position = .region(
                 MKCoordinateRegion(
-                    center: location.coordinate,
+                    center: coordinate,
                     span: MKCoordinateSpan(
                         latitudeDelta: 0.01,
                         longitudeDelta: 0.01
@@ -54,7 +59,10 @@ struct StopMap: View {
 
 #Preview {
     NavigationStack {
-        StopMap(stops: [Stop.sample], selectedStopId: .constant(nil))
-            .environment(LocationManager.sample)
+        StopMap(
+            location: LocationManager.sampleLocation,
+            stops: [Stop.sample],
+            selectedStopId: .constant(nil)
+        )
     }
 }

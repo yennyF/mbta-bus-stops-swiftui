@@ -10,7 +10,10 @@ import SwiftUI
 
 struct WelcomeView: View {
     @Environment(LocationManager.self) private var locationManager
+    var location: CLLocation?
     @State private var scaleX: CGFloat = 1
+    @State private var showNearbyStops = false
+    @State private var opacity: Double = 0.0
 
     var body: some View {
         NavigationStack {
@@ -24,7 +27,24 @@ struct WelcomeView: View {
                     }
             }
             .safeAreaInset(edge: .bottom) {
-                EnterButton()
+                Button {
+                    if locationManager.isLocationOff {
+                        locationManager.requestPermission()  // navigate after they answer
+                    } else {
+                        showNearbyStops = true
+                    }
+                } label: {
+                    Text("ENTER")
+                }
+                .buttonStyle(.glass)
+                .buttonSizing(.flexible)
+                .controlSize(.large)
+                .padding(.horizontal, 42)
+                .opacity(opacity)
+            }
+            .navigationDestination(isPresented: $showNearbyStops) {
+                NearbyStopsView(location: location ?? locationManager.location)
+                    .navigationBarBackButtonHidden()
             }
             .onAppear {
                 withAnimation(
@@ -33,13 +53,15 @@ struct WelcomeView: View {
                     )
                 ) {
                     scaleX = 0.5
+                    opacity = 1
                 }
             }
+
         }
     }
 }
 
 #Preview {
-    WelcomeView()
+    WelcomeView(location: LocationManager.sampleLocation)
         .environment(LocationManager.sample)
 }
