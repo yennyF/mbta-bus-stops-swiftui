@@ -2,18 +2,19 @@
 
 <br />
    
-<p align="left">
-    This app lists nearby bus stops.
-</p>
+This iOS app lists nearby bus stops. It is built with SwiftUI, MapKit, Core Location and using the [MBTA API](https://api-v3.mbta.com/docs/swagger/index.html#/Route/ApiWeb_RouteController_index)
+
 
 ## Part 1: Welcome view
 
 <div align="center">
     <p align="row">
-        <img src="https://cfqympsyipxugdmextnx.supabase.co/storage/v1/object/public/MBTA/landing_view.png" width="180">
-        <video src="https://cfqympsyipxugdmextnx.supabase.co/storage/v1/object/public/MBTA/my_part1.mp4" control width="170">
+        <img src="Screenshots/landing_view.png" width="200">
     </p>
 </div>
+
+
+[Demo video at Screenshots/demo.mp4](Screenshots/demo.mp4)
 
 ### 📝 Requirements
 
@@ -47,6 +48,15 @@ BusStops/Views/Welcome
 
 NOTE: As a small hack, I added left padding to the text by hand so the color split doesn't fall in the middle of a letter. This makes it look closer to the video. [/Views/Welcome/SplashLayer.swift](https://github.com/yennyF/BusStops/blob/182695747c373159e8689113a5fb1e9cd70bfcb8/BusStops/Views/Welcome/SplashLayer.swift#L24)
 
+*Left: centered logo, the split cuts a letter. Right: with padding, the split falls between letter gaps.*
+
+<div align="center">
+    <p align="row">
+      <img src="Screenshots/logo_center.png" width="280"> 
+      <img src="Screenshots/logo_no_center.png" width="300">
+    </p>
+</div>
+
 #### Small detours along the way
 
 At first, I styled the Enter button by hand. Then I noticed the background was blurred, not just transparent, and realized it was Apple's built-in Liquid Glass style! Switching to it saved me from reinventing it.
@@ -55,11 +65,9 @@ At first, I styled the Enter button by hand. Then I noticed the background was b
 
 <div align="center">
     <p align="row">
-        <img src="https://cfqympsyipxugdmextnx.supabase.co/storage/v1/object/public/MBTA/nearby_stops.png" width="180">
-        <img src="https://cfqympsyipxugdmextnx.supabase.co/storage/v1/object/public/MBTA/stop_list.png" width="180">
-        <img src="https://cfqympsyipxugdmextnx.supabase.co/storage/v1/object/public/MBTA/stop_detail.png" width="180">
-        <img src="https://cfqympsyipxugdmextnx.supabase.co/storage/v1/object/public/MBTA/stop_list_skeleton.png" width="180">
-        <img src="https://cfqympsyipxugdmextnx.supabase.co/storage/v1/object/public/MBTA/errors.png" width="180">
+        <img src="Screenshots/nearby_stops.png" width="200">
+        <img src="Screenshots/stop_list.png" width="200">
+        <img src="Screenshots/stop_detail.png" width="200">
     </p>
 </div>
 
@@ -93,7 +101,7 @@ Questions to consider for the assignment:
 I used built-in styles and Google Maps' bus stop search as a reference, which saved me time on design decisions. 
 
 <div align="center">
-    <img src="https://cfqympsyipxugdmextnx.supabase.co/storage/v1/object/public/MBTA/google_map.PNG" width="180">
+    <img src="Screenshots/google_map.PNG" width="200">
 </div>
 
 ### 🧑‍🍳 Implementation
@@ -155,6 +163,13 @@ BusStops/Views/StopDetail
 ````
 
 The views also handles loading, empty, and error states, with a skeleton while loading.
+
+<div align="center">
+    <p align="row">
+        <img src="Screenshots/stop_list_skeleton.png" width="200">
+        <img src="Screenshots/errors.png" width="200">
+    </p>
+</div>
 
 #### Tests
 Each view can be tested on its own in Xcode Previews. I created sample locations and stops, so the previews don't depend on the real API or the user's location.

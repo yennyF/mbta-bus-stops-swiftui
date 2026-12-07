@@ -22,6 +22,11 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		AB0C474C30C73691009FA51A /* Screenshots */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Screenshots;
+			sourceTree = "<group>";
+		};
 		AB80E3FA30C2163300F948B1 /* BusStops */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -46,6 +51,7 @@
 		AB80E3EF30C2163300F948B1 = {
 			isa = PBXGroup;
 			children = (
+				AB0C474C30C73691009FA51A /* Screenshots */,
 				ABE4ACCF30C4186B00B2EF39 /* README.md */,
 				AB80E3FA30C2163300F948B1 /* BusStops */,
 				AB80E3F930C2163300F948B1 /* Products */,
