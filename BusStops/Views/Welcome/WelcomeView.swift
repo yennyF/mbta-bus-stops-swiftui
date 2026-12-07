@@ -22,7 +22,6 @@ struct WelcomeView: View {
                             .scaleEffect(x: scaleX, y: 1.0, anchor: .leading)
                             .ignoresSafeArea()
                     }
-
             }
             .safeAreaInset(edge: .bottom) {
                 EnterButton()
