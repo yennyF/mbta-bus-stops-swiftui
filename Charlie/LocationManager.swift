@@ -7,8 +7,8 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
     var location: CLLocation?
 
     var authorizationStatus: CLAuthorizationStatus = .notDetermined
-    var isLocationOff: Bool {
-        authorizationStatus == .denied || authorizationStatus == .restricted
+    var needsPermission: Bool {
+        authorizationStatus == .notDetermined
     }
 
     override init() {
@@ -26,7 +26,7 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
         authorizationStatus = manager.authorizationStatus
 
         let status = manager.authorizationStatus
-        if status == .authorizedWhenInUse {
+        if status == .authorizedWhenInUse || status == .authorizedAlways {
             manager.requestLocation()
         }
     }

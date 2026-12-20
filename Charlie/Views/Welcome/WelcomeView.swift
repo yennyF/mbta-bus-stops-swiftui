@@ -21,11 +21,12 @@ struct WelcomeView: View {
             }
             .safeAreaInset(edge: .bottom) {
                 Button {
-                    if locationManager.isLocationOff {
-                        locationManager.requestPermission()  // navigate after they answer
-                    } else {
-                        showNearbyStops = true
+                    if locationManager.needsPermission {
+                        // Prompt shows over the stops screen; the list fills in
+                        // once they allow and the first location arrives.
+                        locationManager.requestPermission()
                     }
+                    showNearbyStops = true
                 } label: {
                     Text("ENTER")
                 }
