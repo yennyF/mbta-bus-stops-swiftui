@@ -8,7 +8,7 @@
 import SwiftUI
 
 @main
-struct BusStopsApp: App {
+struct CharlieApp: App {
     @State private var locationManager = LocationManager()
 
     var body: some Scene {

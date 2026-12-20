@@ -7,17 +7,17 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		AB80E3F830C2163300F948B1 /* BusStops.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BusStops.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AB80E3F830C2163300F948B1 /* Charlie.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Charlie.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		ABE4ACCF30C4186B00B2EF39 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = README.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		AB80E40A30C22DB900F948B1 /* Exceptions for "BusStops" folder in "BusStops" target */ = {
+		AB80E40A30C22DB900F948B1 /* Exceptions for "Charlie" folder in "Charlie" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = AB80E3F730C2163300F948B1 /* BusStops */;
+			target = AB80E3F730C2163300F948B1 /* Charlie */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -27,12 +27,12 @@
 			path = Screenshots;
 			sourceTree = "<group>";
 		};
-		AB80E3FA30C2163300F948B1 /* BusStops */ = {
+		AB80E3FA30C2163300F948B1 /* Charlie */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				AB80E40A30C22DB900F948B1 /* Exceptions for "BusStops" folder in "BusStops" target */,
+				AB80E40A30C22DB900F948B1 /* Exceptions for "Charlie" folder in "Charlie" target */,
 			);
-			path = BusStops;
+			path = Charlie;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -53,7 +53,7 @@
 			children = (
 				AB0C474C30C73691009FA51A /* Screenshots */,
 				ABE4ACCF30C4186B00B2EF39 /* README.md */,
-				AB80E3FA30C2163300F948B1 /* BusStops */,
+				AB80E3FA30C2163300F948B1 /* Charlie */,
 				AB80E3F930C2163300F948B1 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -61,7 +61,7 @@
 		AB80E3F930C2163300F948B1 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				AB80E3F830C2163300F948B1 /* BusStops.app */,
+				AB80E3F830C2163300F948B1 /* Charlie.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -69,9 +69,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		AB80E3F730C2163300F948B1 /* BusStops */ = {
+		AB80E3F730C2163300F948B1 /* Charlie */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = AB80E40330C2163700F948B1 /* Build configuration list for PBXNativeTarget "BusStops" */;
+			buildConfigurationList = AB80E40330C2163700F948B1 /* Build configuration list for PBXNativeTarget "Charlie" */;
 			buildPhases = (
 				AB80E3F430C2163300F948B1 /* Sources */,
 				AB80E3F530C2163300F948B1 /* Frameworks */,
@@ -82,13 +82,13 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				AB80E3FA30C2163300F948B1 /* BusStops */,
+				AB80E3FA30C2163300F948B1 /* Charlie */,
 			);
-			name = BusStops;
+			name = Charlie;
 			packageProductDependencies = (
 			);
 			productName = BusStops;
-			productReference = AB80E3F830C2163300F948B1 /* BusStops.app */;
+			productReference = AB80E3F830C2163300F948B1 /* Charlie.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -106,7 +106,7 @@
 					};
 				};
 			};
-			buildConfigurationList = AB80E3F330C2163300F948B1 /* Build configuration list for PBXProject "BusStops" */;
+			buildConfigurationList = AB80E3F330C2163300F948B1 /* Build configuration list for PBXProject "Charlie" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -120,7 +120,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				AB80E3F730C2163300F948B1 /* BusStops */,
+				AB80E3F730C2163300F948B1 /* Charlie */,
 			);
 		};
 /* End PBXProject section */
@@ -277,7 +277,7 @@
 				DEVELOPMENT_TEAM = 9R522S4PUQ;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = BusStops/Info.plist;
+				INFOPLIST_FILE = Charlie/Info.plist;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "We use your location to find nearby bus stops";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -311,7 +311,7 @@
 				DEVELOPMENT_TEAM = 9R522S4PUQ;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = BusStops/Info.plist;
+				INFOPLIST_FILE = Charlie/Info.plist;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "We use your location to find nearby bus stops";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -338,7 +338,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		AB80E3F330C2163300F948B1 /* Build configuration list for PBXProject "BusStops" */ = {
+		AB80E3F330C2163300F948B1 /* Build configuration list for PBXProject "Charlie" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AB80E40130C2163700F948B1 /* Debug */,
@@ -347,7 +347,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		AB80E40330C2163700F948B1 /* Build configuration list for PBXNativeTarget "BusStops" */ = {
+		AB80E40330C2163700F948B1 /* Build configuration list for PBXNativeTarget "Charlie" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AB80E40430C2163700F948B1 /* Debug */,
