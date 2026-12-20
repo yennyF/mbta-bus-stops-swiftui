@@ -1,10 +1,3 @@
-//
-//  APIClient.swift
-//  BusStops
-//
-//  Created by Yenny on 12/4/26.
-//
-
 import SwiftUI
 
 struct APIClient {

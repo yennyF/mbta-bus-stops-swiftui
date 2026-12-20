@@ -1,10 +1,3 @@
-//
-//  StopDTO.swift
-//  BusStops
-//
-//  Created by Yenny on 12/5/26.
-//
-
 struct StopDTO: Decodable {
     let id: String
     let relationships: Relationships?

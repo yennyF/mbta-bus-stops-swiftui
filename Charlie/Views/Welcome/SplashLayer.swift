@@ -1,11 +1,3 @@
-//
-//
-//  ContentView.swift
-//  BusStops
-//
-//  Created by Yenny on 12/3/26.
-//
-
 import SwiftUI
 
 struct SplashLayer: View {

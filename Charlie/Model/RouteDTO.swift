@@ -1,10 +1,3 @@
-//
-//  RouteDTO.swift
-//  BusStops
-//
-//  Created by Yenny on 12/6/26.
-//
-
 struct RouteDTO: Decodable {
     let id: String
     let attributes: Attributes

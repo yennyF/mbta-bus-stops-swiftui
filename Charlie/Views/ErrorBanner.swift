@@ -1,10 +1,3 @@
-//
-//  Error.swift
-//  BusStops
-//
-//  Created by Yenny on 12/5/26.
-//
-
 import SwiftUI
 
 struct ErrorBanner: View {

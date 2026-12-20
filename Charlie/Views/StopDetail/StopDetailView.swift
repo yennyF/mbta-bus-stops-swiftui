@@ -1,10 +1,3 @@
-//
-//  DetailView.swift
-//  BusStops
-//
-//  Created by Yenny on 12/6/26.
-//
-
 import SwiftUI
 
 struct StopDetailView: View {
