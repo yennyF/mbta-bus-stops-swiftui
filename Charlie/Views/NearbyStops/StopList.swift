@@ -16,9 +16,8 @@ struct StopList: View {
                         emptyView
                     } else {
                         ForEach(stops) { stop in
-                            NavigationLink {
-                                StopDetailView(stopId: stop.id)
-                            } label: {
+                            // Pushes the stop id; the parent's `.navigationDestination` shows its details
+                            NavigationLink(value: stop.id) {
                                 StopCard(stop: stop, location: location)
                             }
                         }
@@ -56,5 +55,8 @@ struct StopList: View {
             stops: [Stop.sample, Stop.sample, Stop.sample],
             isLoading: false
         )
+        .navigationDestination(for: String.self) { stopId in
+            StopDetailView(stopId: stopId)
+        }
     }
 }

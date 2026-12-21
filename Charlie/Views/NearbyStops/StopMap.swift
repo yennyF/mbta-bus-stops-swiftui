@@ -25,6 +25,9 @@ struct StopMap: View {
                         longitude: stop.longitude
                     )
                 )
+                // `Map(selection:)` only selects markers tagged with a value of the same type,
+                // so tapping this pin sets `selectedStopId` to the stop's id
+                .tag(stop.id)
             }
         }
         .mapControls {
