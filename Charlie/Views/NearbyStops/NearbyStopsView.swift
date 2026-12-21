@@ -82,17 +82,23 @@ struct NearbyStopsView: View {
             return
         }
         isLoading = true
-        defer { isLoading = false }
         do {
-            stops = try await APIClient().nearbyBusStops(
+            let nearbyStops = try await APIClient().nearbyBusStops(
                 latitude: coordinate.latitude,
                 longitude: coordinate.longitude
             )
+            // A newer location replaced this load (`.task(id:)` cancelled it), so leave the
+            // state to the newer load. Otherwise a stale result or a "cancelled" error could
+            // overwrite it, or `isLoading = false` could end its skeleton early.
+            guard !Task.isCancelled else { return }
+            stops = nearbyStops
             error = nil
         } catch {
+            guard !Task.isCancelled else { return }
             self.error = error
             print(error)
         }
+        isLoading = false
     }
 }
 
