@@ -2,8 +2,7 @@ import CoreLocation
 import SwiftUI
 
 struct StopList: View {
-    @Environment(LocationManager.self) private var locationManager
-
+    let location: CLLocation?
     let stops: [Stop]
     let isLoading: Bool
 
@@ -12,9 +11,7 @@ struct StopList: View {
             Section {
                 // Show content once location is known and we're not on the initial load.
                 // While refreshing, keep showing the previous stops instead of the skeleton.
-                if let location = locationManager.location,
-                    !isLoading || !stops.isEmpty
-                {
+                if let location, !isLoading || !stops.isEmpty {
                     if stops.isEmpty {
                         emptyView
                     } else {
@@ -31,8 +28,6 @@ struct StopList: View {
                 }
             }
         }
-        .navigationTitle("Nearby bus stop")
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     private var skeletonView: some View {
@@ -57,9 +52,9 @@ struct StopList: View {
 #Preview {
     NavigationStack {
         StopList(
+            location: LocationManager.sampleLocation,
             stops: [Stop.sample, Stop.sample, Stop.sample],
             isLoading: false
         )
-        .environment(LocationManager.sample)
     }
 }

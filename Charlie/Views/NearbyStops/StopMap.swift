@@ -4,7 +4,6 @@ import SwiftUI
 
 struct StopMap: View {
     var location: CLLocation?
-
     let stops: [Stop]
     @Binding var selectedStopId: String?
 
@@ -32,8 +31,7 @@ struct StopMap: View {
             MapUserLocationButton()  // lets the user re-center on themselves
             MapCompass()
         }
-        .onAppear {
-            // Center on the user once, when the map first appears
+        .onChange(of: location, initial: true) {
             guard let coordinate = location?.coordinate else {
                 return
             }

@@ -6,7 +6,7 @@ struct CharlieApp: App {
 
     var body: some Scene {
         WindowGroup {
-            WelcomeView().environment(locationManager)
+            NearbyStopsView().environment(locationManager)
         }
     }
 }

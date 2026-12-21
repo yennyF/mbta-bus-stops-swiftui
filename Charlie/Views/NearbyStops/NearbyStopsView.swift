@@ -2,7 +2,7 @@ import CoreLocation
 import SwiftUI
 
 struct NearbyStopsView: View {
-    var location: CLLocation?
+    @Environment(LocationManager.self) private var locationManager
 
     @State private var stops: [Stop] = []
     @State var selectedStopId: String?
@@ -11,13 +11,34 @@ struct NearbyStopsView: View {
     @State private var isLoading = false
 
     var body: some View {
-        StopMap(stops: stops, selectedStopId: $selectedStopId)
+        StopMap(location: locationManager.location, stops: stops, selectedStopId: $selectedStopId)
             .sheet(isPresented: .constant(true)) {
                 NavigationStack {
-                    StopList(
-                        stops: stops,
-                        isLoading: isLoading
-                    )
+                    Group {
+                        if locationManager.isLocationOff {
+                            List {
+                                LocationOffView()
+                            }
+                        } else if locationManager.location == nil,
+                            locationManager.locationError != nil
+                        {
+                            List {
+                                locationErrorView
+                            }
+                        } else {
+                            StopList(
+                                location: locationManager.location,
+                                stops: stops,
+                                isLoading: isLoading
+                            )
+                            // A new location re-runs `.task(id:)` below, which reloads the stops
+                            .refreshable {
+                                await locationManager.refreshLocation()
+                            }
+                        }
+                    }
+                    .navigationTitle("Nearby bus stop")
+                    .navigationBarTitleDisplayMode(.inline)
                 }
                 .presentationDetents([
                     .height(180), .medium, .large,
@@ -28,7 +49,10 @@ struct NearbyStopsView: View {
                 .interactiveDismissDisabled()
                 .presentationBackground(.black)
             }
-            .task(id: location) {
+            .onAppear {
+                locationManager.requestPermission()
+            }
+            .task(id: locationManager.location) {
                 await loadStops()
             }
             .onChange(of: selectedStopId) { _, id in
@@ -42,8 +66,19 @@ struct NearbyStopsView: View {
             }
     }
 
+    /// Location is allowed, but the first reading failed (e.g. no GPS signal), so there's nothing to load yet
+    private var locationErrorView: some View {
+        VStack(alignment: .leading, spacing: Spacing.medium) {
+            Text("Couldn't find your location.")
+                .foregroundStyle(.secondary)
+            Button("Try Again") {
+                locationManager.requestLocation()
+            }
+        }
+    }
+
     private func loadStops() async {
-        guard let coordinate = location?.coordinate else {
+        guard let coordinate = locationManager.location?.coordinate else {
             return
         }
         isLoading = true
@@ -62,8 +97,6 @@ struct NearbyStopsView: View {
 }
 
 #Preview {
-    NavigationStack {
-        NearbyStopsView(location: LocationManager.sampleLocation)
-            .environment(LocationManager.sample)
-    }
+    NearbyStopsView()
+        .environment(LocationManager.sample)
 }

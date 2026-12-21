@@ -5,10 +5,13 @@ import Observation
 final class LocationManager: NSObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     var location: CLLocation?
+    /// Set when the last location request failed. Cleared on the next request
+    var locationError: Error?
+    private var refreshContinuation: CheckedContinuation<Void, Never>?
 
     var authorizationStatus: CLAuthorizationStatus = .notDetermined
-    var needsPermission: Bool {
-        authorizationStatus == .notDetermined
+    var isLocationOff: Bool {
+        authorizationStatus == .denied || authorizationStatus == .restricted
     }
 
     override init() {
@@ -16,9 +19,24 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
         manager.delegate = self
     }
 
-    /// Shows the permission prompt
+    /// Shows the permission prompt. Does nothing if the user has already answered it
     func requestPermission() {
         manager.requestWhenInUseAuthorization()
+    }
+
+    /// Asks for a single new location reading. The result arrives in `location` or `locationError`
+    func requestLocation() {
+        locationError = nil
+        manager.requestLocation()
+    }
+
+    /// Like `requestLocation()`, but waits for the reading, so pull-to-refresh keeps spinning until it arrives
+    func refreshLocation() async {
+        await withCheckedContinuation { continuation in
+            refreshContinuation?.resume()
+            refreshContinuation = continuation
+            requestLocation()
+        }
     }
 
     /// fires when the user responds. As soon as they say yes, we ask for an actual location reading
@@ -27,7 +45,7 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
 
         let status = manager.authorizationStatus
         if status == .authorizedWhenInUse || status == .authorizedAlways {
-            manager.requestLocation()
+            requestLocation()
         }
     }
 
@@ -36,6 +54,7 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
         didUpdateLocations locations: [CLLocation]
     ) {
         location = locations.last
+        finishRefresh()
     }
 
     func locationManager(
@@ -43,12 +62,21 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
         didFailWithError error: Error
     ) {
         print("Failed to get location: \(error.localizedDescription)")
+        locationError = error
+        finishRefresh()
+    }
+
+    private func finishRefresh() {
+        refreshContinuation?.resume()
+        refreshContinuation = nil
     }
 }
 
 extension LocationManager {
     static var sample: LocationManager {
-        LocationManager()
+        let manager = LocationManager()
+        manager.location = sampleLocation
+        return manager
     }
     
     static let sampleLocation: CLLocation = CLLocation(
